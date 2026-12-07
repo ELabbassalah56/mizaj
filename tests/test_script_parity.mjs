@@ -18,7 +18,7 @@ vm.createContext(context);
 vm.runInContext(`${header}${source.slice(start, end)}\nfunction stripMarks(t){return t;}\nthis.wrapBidi = wrapBidi;`, context);
 
 const cases = JSON.parse(
-  execFileSync("python3", ["-c", "import json,sys; sys.path.insert(0,'tools'); from bidi_ar_en import _DEMO, wrap; print(json.dumps([[s, wrap(s), wrap(s, mode='html')] for s, _ in _DEMO]))"], { cwd: root, encoding: "utf8" }),
+  execFileSync(process.env.PYTHON || (process.platform === "win32" ? "python" : "python3"), ["-c", "import json,sys; sys.path.insert(0,'tools'); from bidi_ar_en import _DEMO, wrap; print(json.dumps([[s, wrap(s), wrap(s, mode='html')] for s, _ in _DEMO]))"], { cwd: root, encoding: "utf8" }),
 );
 
 let failures = 0;

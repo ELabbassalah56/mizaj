@@ -129,3 +129,6 @@ node tests/test_script_parity.mjs          # script.js gives the same output as 
 ```
 
 Expected result: only `PASS` lines, `OK`, and exit code 0 for each command.
+
+Step-by-step test guide (web app, tool, and models): `docs/HOW_TO_TEST.md`.
+To compare AI models without and with the skill, use `eval/` (see the guide, part C).
