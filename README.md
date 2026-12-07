@@ -123,7 +123,9 @@ Everything runs locally. No build step, external libraries, accounts, or keys.
 ## Test
 
 ```bash
-python tools/bidi_ar_en.py --demo
+python tools/bidi_ar_en.py --demo          # self-test: every line must say PASS
+python -m unittest discover tests          # Python unit tests
+node tests/test_script_parity.mjs          # script.js gives the same output as the Python tool
 ```
 
-Expected result: five `PASS` lines and exit code 0.
+Expected result: only `PASS` lines, `OK`, and exit code 0 for each command.

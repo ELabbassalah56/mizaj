@@ -138,7 +138,13 @@ function toast(message) {
 
 // ----- BiDi fixer -----
 // Matches Latin-led runs and tech punctuation, stopping before Arabic letters.
-const RUN = /[\$A-Za-z0-9(][A-Za-z0-9_.'’+#/&%@():\-]*(?:[ \t]+[\$A-Za-z0-9(][A-Za-z0-9_.'’+#/&%@():\-]*)*/g;
+// Digits include ASCII, Arabic-Indic (U+0660-0669) and Extended Arabic-Indic
+// (U+06F0-06F9). A digit-group separator (",", U+060C, U+066B, U+066C) joins
+// the run only between two digits: "$5,000" stays whole, "$5, then" does not.
+const DIGIT = "0-9\\u0660-\\u0669\\u06F0-\\u06F9";
+const RUN_START = `[\\$A-Za-z${DIGIT}(]`;
+const RUN_BODY = `(?:[A-Za-z${DIGIT}_.'’+#/&%@():\\-]|(?<=[${DIGIT}])[,\\u060C\\u066B\\u066C](?=[${DIGIT}]))*`;
+const RUN = new RegExp(`${RUN_START}${RUN_BODY}(?:[ \\t]+${RUN_START}${RUN_BODY})*`, "g");
 const PROTECTED = /(\u2066[\s\S]*?\u2069)|(<span\b[^>]*\bdir=["']?ltr["']?[^>]*>[\s\S]*?<\/span>)|(```[\s\S]*?```)/gi;
 const TAG = /(<[^>]+>)/g;
 const TRAILING = ".,;:!?،؛";
