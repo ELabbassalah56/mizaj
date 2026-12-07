@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script>window.__ERGO_DB_MODE="local";
+/* Ergo Storage: saving data in apps made with Ergo AI (ergoai.dev). Nothing to set up.
+ *
+ *   await ergo.db.set('settings', { theme: 'dark' })   // this visitor only
+ *   await ergo.db.get('settings')                      // -> { theme: 'dark' } or null
+ *   await ergo.shared.add('orders', { item: 'Cake' })  // everyone using the app sees it
+ *   await ergo.shared.list('orders/')                  // -> [{ key, value, updatedAt }], oldest first
+ *   await ergo.db.remove('settings')
+ *
+ * Values are any JSON (up to 100 KB each). Keys are text (1-200 characters).
+ * On a site published with Ergo AI the data is saved online. In a downloaded copy it stays in the browser.
+ */
+(function () {
+  if (window.ergo && window.ergo.db) return;
+  var mode = window.__ERGO_DB_MODE || 'local';
+  var MAX = 100 * 1024;
+  function fail(m) { return Promise.reject(new Error('Ergo Storage: ' + m)); }
+  function okKey(k) { return typeof k === 'string' && k.length > 0 && k.length <= 200 && !/[\u0000-\u001f]/.test(k); }
+  function newId() { return ('00000000' + Date.now().toString(36)).slice(-9) + '-' + Math.random().toString(36).slice(2, 8); }
+  var call;
+
+  if (mode === 'http') {
+    // Published site: saved on the server for this site
+    call = function (scope, op, a) {
+      return fetch('/__ergo/db/' + scope, {
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ op: op, key: a.key, value: a.value, prefix: a.prefix })
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw new Error(j.error || ('Ergo Storage error ' + r.status));
+          return j.result;
+        });
+      });
+    };
+  } else if (mode === 'bridge') {
+    // Preview in the Ergo AI workspace (website or phone app): the workspace saves it for the app
+    var n = 0, wait = {};
+    window.addEventListener('message', function (e) {
+      var d = e.data && e.data.ergoDbReply;
+      if (!d || !wait[d.id]) return;
+      var w = wait[d.id]; delete wait[d.id];
+      if (d.ok) w.res(d.result); else w.rej(new Error(d.error || 'Ergo Storage error'));
+    });
+    call = function (scope, op, a) {
+      return new Promise(function (res, rej) {
+        var id = ++n; wait[id] = { res: res, rej: rej };
+        var msg = { ergoDb: { id: id, scope: scope, op: op, key: a.key, value: a.value, prefix: a.prefix } };
+        if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(msg)); // the Ergo AI phone app
+        else parent.postMessage(msg, '*');
+        setTimeout(function () { if (wait[id]) { delete wait[id]; rej(new Error('Ergo Storage: no answer, try again')); } }, 15000);
+      });
+    };
+  } else {
+    // 'local': this browser only (downloaded copies, other hosts). 'memory': test runs, nothing is kept.
+    var mem = {};
+    var box = function (scope) {
+      var k = '__ergo_db_' + scope;
+      return {
+        read: function () {
+          if (mode === 'memory') return mem[k] || (mem[k] = {});
+          try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) { return mem[k] || (mem[k] = {}); }
+        },
+        write: function (o) {
+          if (mode === 'memory') { mem[k] = o; return; }
+          try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) { mem[k] = o; }
+        }
+      };
+    };
+    var copy = function (v) { return v === undefined ? null : JSON.parse(JSON.stringify(v)); };
+    call = function (scope, op, a) {
+      return new Promise(function (res) {
+        var b = box(scope), o = b.read(), r = null;
+        if (op === 'get') r = Object.prototype.hasOwnProperty.call(o, a.key) ? copy(o[a.key].v) : null;
+        else if (op === 'set') { o[a.key] = { v: copy(a.value), t: new Date().toISOString() }; b.write(o); r = true; }
+        else if (op === 'remove') { r = Object.prototype.hasOwnProperty.call(o, a.key); delete o[a.key]; b.write(o); }
+        else if (op === 'list') {
+          r = Object.keys(o).filter(function (k) { return k.indexOf(a.prefix || '') === 0; }).sort()
+            .map(function (k) { return { key: k, value: copy(o[k].v), updatedAt: o[k].t }; });
+        }
+        setTimeout(function () { res(r); }, 0);
+      });
+    };
+  }
+
+  function store(scope) {
+    var api = {
+      get: function (key) { return okKey(key) ? call(scope, 'get', { key: key }) : fail('the key must be text (1-200 characters)'); },
+      set: function (key, value) {
+        if (!okKey(key)) return fail('the key must be text (1-200 characters)');
+        var json;
+        try { json = JSON.stringify(value === undefined ? null : value); } catch (e) { return fail('the value must be plain data (text, numbers, lists, objects)'); }
+        if (json.length > MAX) return fail('the value is too big (max 100 KB)');
+        return call(scope, 'set', { key: key, value: JSON.parse(json) });
+      },
+      remove: function (key) { return okKey(key) ? call(scope, 'remove', { key: key }) : fail('the key must be text (1-200 characters)'); },
+      list: function (prefix) { return call(scope, 'list', { prefix: prefix == null ? '' : String(prefix) }); },
+      // Add to a list without overwriting what others added at the same time
+      add: function (list, value) {
+        var key = String(list || 'items').replace(/\/+$/, '') + '/' + newId();
+        return api.set(key, value).then(function () { return { key: key, value: value }; });
+      }
+    };
+    return api;
+  }
+  window.ergo = { db: store('me'), shared: store('shared'), mode: mode };
+})();
+</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A reusable skill, workflow, prompt builder, and BiDi fixer for writing Arabic and English in the same sentence.">
+  <title>Mizaj — Arabic × English Writing Kit</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <header class="hero">
+    <nav class="nav" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="Mizaj home">
+        <span class="brand-mark" aria-hidden="true">م</span>
+        <span>mizaj <span class="brand-ar" lang="ar" dir="rtl">مزاج</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#builder">Prompt builder</a>
+        <a href="#fixer">BiDi fixer</a>
+        <a href="#examples">Examples</a>
+        <a href="#workflow">Workflow</a>
+      </div>
+    </nav>
+
+    <div class="hero-inner" id="top">
+      <p class="eyebrow">SKILL + WORKFLOW + PROMPT KIT</p>
+      <h1>Arabic × English,<br><span>without the scramble.</span></h1>
+      <p class="hero-copy">Teach any AI model to write natural code-switched Arabic — and make sure the punctuation, numbers, and English terms render in the right order.</p>
+      <div class="hero-actions">
+        <a class="button button-light" href="#builder">Build a prompt</a>
+        <a class="button button-ghost" href="#fixer">Fix mixed text <span aria-hidden="true">←</span></a>
+      </div>
+      <div class="hero-sample" dir="rtl" lang="ar" aria-label="Example of correctly mixed Arabic and English">
+        <span class="sample-label" dir="ltr">BEFORE</span>
+        <p class="sample-bad">السعر $5,000, شامل الVAT?</p>
+        <span class="sample-label good" dir="ltr">AFTER</span>
+        <p class="sample-good">السعر ⁦$5,000⁩ شامل الـVAT.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="kit-strip" aria-label="Included files">
+      <div>
+        <span class="kit-icon" aria-hidden="true">01</span>
+        <div><strong>The skill</strong><code>skill/…/SKILL.md</code></div>
+      </div>
+      <div>
+        <span class="kit-icon" aria-hidden="true">02</span>
+        <div><strong>The workflow</strong><code>references/workflow.md</code></div>
+      </div>
+      <div>
+        <span class="kit-icon" aria-hidden="true">03</span>
+        <div><strong>Prompt templates</strong><code>references/prompt-templates.md</code></div>
+      </div>
+      <div>
+        <span class="kit-icon" aria-hidden="true">04</span>
+        <div><strong>Python helper</strong><code>tools/bidi_ar_en.py</code></div>
+      </div>
+    </section>
+
+    <section class="section" id="builder">
+      <div class="section-heading">
+        <p class="eyebrow dark">PROMPT BUILDER</p>
+        <h2>Give your model the rules.</h2>
+        <p>Fill in the brief. Copy the generated system prompt into any model, then send the task prompt with it.</p>
+      </div>
+
+      <div class="builder-grid">
+        <form class="card brief-card" id="brief-form">
+          <div class="card-title-row">
+            <h3>Your brief</h3>
+            <button class="text-button" type="button" id="load-preset">Load saved preset</button>
+          </div>
+
+          <label class="field full">
+            <span>What should the model write?</span>
+            <textarea id="task" rows="3" required placeholder="Example: Three onboarding messages for a budgeting app">اكتب ثلاث رسائل ترحيبية لتطبيق ميزانية</textarea>
+          </label>
+
+          <div class="form-grid">
+            <label class="field">
+              <span>Audience</span>
+              <input id="audience" type="text" value="bilingual mobile app users" placeholder="engineers, shoppers…">
+            </label>
+            <label class="field">
+              <span>Arabic variety</span>
+              <select id="variety">
+                <option>MSA</option>
+                <option>Levantine</option>
+                <option selected>Egyptian</option>
+                <option>Gulf</option>
+                <option>Maghrebi</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Register</span>
+              <select id="register">
+                <option>formal</option>
+                <option selected>neutral</option>
+                <option>casual</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Output channel</span>
+              <select id="channel">
+                <option value="plain-text" selected>Plain text / chat</option>
+                <option value="HTML">HTML / web UI</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Digits</span>
+              <select id="digits">
+                <option value="western" selected>Western · 0 1 2 3</option>
+                <option value="eastern">Eastern · ٠ ١ ٢ ٣</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Length</span>
+              <input id="length" type="text" value="3 short messages" placeholder="1 paragraph, 40 words…">
+            </label>
+          </div>
+
+          <label class="field full">
+            <span>Terms that must stay English <em>comma-separated</em></span>
+            <input id="terms" type="text" value="free trial, OTP, App Store" placeholder="API, checkout, WhatsApp">
+          </label>
+
+          <div class="form-actions">
+            <button class="button button-primary" type="submit">Generate prompts</button>
+            <button class="button button-secondary" type="button" id="save-preset">Save preset</button>
+            <span class="status" id="preset-status" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <div class="output-stack">
+          <article class="card output-card">
+            <div class="card-title-row">
+              <div><span class="step-tag">1</span><h3>System prompt</h3></div>
+              <button class="copy-button" type="button" data-copy="system-output">Copy</button>
+            </div>
+            <textarea id="system-output" class="code-output" rows="12" readonly aria-label="Generated system prompt"></textarea>
+          </article>
+          <article class="card output-card">
+            <div class="card-title-row">
+              <div><span class="step-tag">2</span><h3>Task prompt</h3></div>
+              <button class="copy-button" type="button" data-copy="task-output">Copy</button>
+            </div>
+            <textarea id="task-output" class="code-output task-code" rows="8" readonly aria-label="Generated task prompt"></textarea>
+          </article>
+          <button class="button button-secondary download-button" type="button" id="download-prompts">Download both as Markdown</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="fixer">
+      <div class="section-heading">
+        <p class="eyebrow dark">BIDI FIXER</p>
+        <h2>Make mixed text render correctly.</h2>
+        <p>Paste model output below. The fixer wraps English runs in invisible direction isolates (or HTML spans), then shows a live right-to-left preview.</p>
+      </div>
+
+      <div class="fixer-grid">
+        <div class="card fixer-editor">
+          <div class="card-title-row">
+            <h3>Input</h3>
+            <button class="text-button" type="button" id="load-sample">Load sample</button>
+          </div>
+          <textarea id="bidi-input" class="arabic-input" rows="8" dir="auto" lang="ar" aria-label="Mixed Arabic and English text to fix" spellcheck="false">السعر $5,000, شامل الVAT.
+شغل npm install وبعدين node server.js
+الدقة 99.9% على الـtest set.</textarea>
+
+          <div class="fixer-controls">
+            <label class="field">
+              <span>Wrapping mode</span>
+              <select id="wrap-mode">
+                <option value="isolates" selected>Invisible isolates · chat / plain text</option>
+                <option value="html">HTML spans · websites</option>
+                <option value="lrm">LRM marks · older apps</option>
+                <option value="strip">Strip direction marks</option>
+              </select>
+            </label>
+            <div class="fixer-buttons">
+              <button class="button button-primary" type="button" id="fix-text">Fix text</button>
+              <button class="button button-secondary" type="button" id="check-text">Check only</button>
+            </div>
+          </div>
+          <p class="form-note" id="fix-status" role="status" aria-live="polite">Nothing processed yet. Your text stays in this browser.</p>
+        </div>
+
+        <div class="card fixer-output">
+          <div class="card-title-row">
+            <h3>Fixed output</h3>
+            <button class="copy-button" type="button" data-copy="bidi-output">Copy</button>
+          </div>
+          <textarea id="bidi-output" class="arabic-input output-area" rows="8" dir="auto" lang="ar" aria-label="Fixed output" placeholder="Your fixed text will appear here." spellcheck="false"></textarea>
+          <div class="preview-heading">
+            <span>Live RTL preview</span>
+            <span class="preview-dot" aria-hidden="true"></span>
+          </div>
+          <div id="bidi-preview" class="bidi-preview" dir="rtl" lang="ar" aria-live="polite">
+            <span class="muted">The rendered preview will appear here.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tip-row">
+        <div class="tip"><strong>Use isolates for</strong><span>chat, SMS, logs, notifications</span></div>
+        <div class="tip"><strong>Use HTML spans for</strong><span>web pages and product UI</span></div>
+        <div class="tip"><strong>Don't paste secrets</strong><span>this is a local formatting tool, not a vault</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="examples">
+      <div class="section-heading split-heading">
+        <div>
+          <p class="eyebrow dark">BEFORE / AFTER</p>
+          <h2>Small fixes. Big difference.</h2>
+        </div>
+        <p>These examples cover the failures models repeat most: glued prefixes, floating prices, version numbers, and half-translated phrases.</p>
+      </div>
+      <div class="example-grid" id="example-grid"></div>
+    </section>
+
+    <section class="section workflow-section" id="workflow">
+      <div class="section-heading">
+        <p class="eyebrow dark">THE WORKFLOW</p>
+        <h2>Draft Arabic. Then repair twice.</h2>
+        <p>Language mistakes and direction mistakes need separate passes. The full checklist lives in <code>skill/arabic-english-mixed-writing/references/workflow.md</code>.</p>
+      </div>
+      <ol class="workflow-list">
+        <li><span>01</span><div><h3>Brief</h3><p>Lock the audience, dialect, register, channel, and terms that stay English.</p></div></li>
+        <li><span>02</span><div><h3>Draft Arabic-first</h3><p>Write the sentence in Arabic with <code>⟦ ⟧</code> slots where technical terms belong.</p></div></li>
+        <li><span>03</span><div><h3>Fill English units</h3><p>Drop in one term or frozen phrase per slot. Attach الـ with a hyphen.</p></div></li>
+        <li><span>04</span><div><h3>Language pass</h3><p>Remove transliterations, glued prefixes, mixed dialects, and half-translations.</p></div></li>
+        <li><span>05</span><div><h3>Direction pass</h3><p>Isolate English runs touching digits or punctuation. Use Arabic clause punctuation.</p></div></li>
+        <li><span>06</span><div><h3>Render &amp; verify</h3><p>Test in the real destination. Chat apps sometimes strip control characters.</p></div></li>
+      </ol>
+      <div class="checklist card">
+        <h3>The five rules to remember</h3>
+        <ul>
+          <li><span aria-hidden="true">✓</span> Arabic grammar end-to-end; English fills noun slots.</li>
+          <li><span aria-hidden="true">✓</span> Write الـAPI, never transliterated or glued without a hyphen.</li>
+          <li><span aria-hidden="true">✓</span> Wrap prices, versions, percentages, commands, and number + unit pairs.</li>
+          <li><span aria-hidden="true">✓</span> Use ، ؛ ؟ between Arabic clauses — not ASCII , ; ?.</li>
+          <li><span aria-hidden="true">✓</span> Match the user's dialect and register; don't mix them.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">م</span><span>mizaj</span></a>
+      <p>A portable writing kit for humans and AI models.</p>
+    </div>
+    <p class="footer-note">Start with <code>skill/arabic-english-mixed-writing/SKILL.md</code></p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
