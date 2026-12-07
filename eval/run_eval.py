@@ -83,11 +83,9 @@ def call_openai(base_url: str, model: str, system: str, user: str,
 
 def call_claude_cli(model: str, system: str, user: str) -> tuple[str, dict]:
     """Bare Claude: our system prompt only, no tools, no settings, no MCP."""
-    with tempfile.TemporaryDirectory() as tmp:
-        sys_file = Path(tmp) / "system.md"
-        sys_file.write_text(system, encoding="utf-8")
+    with tempfile.TemporaryDirectory() as tmp:  # empty folder: no CLAUDE.md
         cmd = ["claude", "-p", "--model", model, "--output-format", "json",
-               "--system-prompt-file", str(sys_file), "--tools", "",
+               "--system-prompt", system, "--tools", "",
                "--setting-sources", "", "--strict-mcp-config"]
         proc = subprocess.run(cmd, input=user, capture_output=True, text=True,
                               encoding="utf-8", cwd=tmp, timeout=600)

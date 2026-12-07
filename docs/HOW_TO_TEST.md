@@ -1,80 +1,122 @@
 # How to test Mizaj yourself
 
-Three parts to test. Do them in this order. Each part has a "pass" check.
+Do the steps in order. All commands are for **Windows PowerShell**. Run them
+in the project folder (`E:\mizaj`). Each step has a **Pass** check.
 
-| Part | What you test | Time |
+| Part | Steps | Time |
 |---|---|---|
-| A. Web app | The BiDi fixer in your browser | 3 min |
-| B. Command-line tool and tests | `tools/bidi_ar_en.py` and the unit tests | 2 min |
-| C. Skill with AI models | Model answers without and with the skill | 15–30 min per model |
+| Setup | 1–2 | 2 min |
+| Web app | 3–5 | 3 min |
+| Tool and tests | 6–8 | 2 min |
+| Models: before vs after | 9–15 | 15–40 min per model |
 
 ---
 
-## A. Web app
+## Setup
 
-1. Open `index.html` in your browser (double-click it). No server needed.
-2. Go to **BiDi fixer**.
-3. Paste one line from the table into the input box.
-4. Click **Fix text**. Look at the output and the live RTL preview.
-5. Click **Check text** on the original line.
-
-| # | Paste this | Expected output after Fix (⟨ ⟩ = invisible isolate marks) | Status |
-|---|---|---|---|
-| 1 | `السعر $5,000 شامل الـVAT.` | `السعر ⟨$5,000⟩ شامل الـ⟨VAT⟩.` | Works |
-| 2 | `المبلغ $٥٬٠٠٠ فقط` | `المبلغ ⟨$٥٬٠٠٠⟩ فقط` | Works |
-| 3 | `الفصل 3 فيه الدرس` | no change (bare digit is safe) | Works |
-| 4 | `افتح https://example.com/docs للتفاصيل` | the URL in one run | Works |
-| 5 | `جرّب الميزة (beta) اليوم` | `⟨(beta)⟩` | Works |
-| 6 | ``شغّل `npm install` الأول`` | marks go **inside** the backticks | Known bug |
-| 7 | Check on `السعر $5,000.` | Check says "clean", but the price is not isolated | Known bug |
-| 8 | Check on `الـAPI شغال, جرّبه` | Check says "clean", but `,` should be `،` | Known bug |
-
-**Pass:** rows 1–5 give the expected output. Rows 6–8 are known bugs in
-`docs/ROADMAP.md`; they are not new failures.
-
----
-
-## B. Command-line tool and tests
-
-Open PowerShell in the project folder and run:
+**Step 1. Get the branch with the eval** (until PR 3 is merged):
 
 ```powershell
-python tools/bidi_ar_en.py --demo
+cd E:\mizaj
 ```
 
 ```powershell
-python -m unittest discover tests
+git fetch origin
 ```
 
 ```powershell
-node tests/test_script_parity.mjs
+git checkout claude/model-eval
 ```
 
-**Pass:** only `PASS` lines, then `OK`, then `all 32 parity checks passed`.
+```powershell
+git pull
+```
 
-If Arabic shows as `???` in the terminal, run this first:
+**Step 2. Make Arabic print correctly in this PowerShell window:**
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
 ```
 
+Do this again each time you open a new PowerShell window.
+
 ---
 
-## C. Skill with AI models (before vs after)
+## Web app
 
-The eval asks each model the same 10 Arabic prompts two times:
+**Step 3.** Double-click `index.html`. No server needed.
+
+**Step 4.** Go to **BiDi fixer**. Paste one line from the table into the
+input box, then click **Fix text**. Look at the output and the live RTL preview.
+(⟨ ⟩ below = invisible isolate marks.)
+
+| # | Paste this | Expected after Fix | Status |
+|---|---|---|---|
+| 1 | `السعر $5,000 شامل الـVAT.` | `السعر ⟨$5,000⟩ شامل الـ⟨VAT⟩.` | Works |
+| 2 | `المبلغ $٥٬٠٠٠ فقط` | `المبلغ ⟨$٥٬٠٠٠⟩ فقط` | Works |
+| 3 | `الفصل 3 فيه الدرس` | no change (a bare digit is safe) | Works |
+| 4 | `افتح https://example.com/docs للتفاصيل` | the URL in one run | Works |
+| 5 | `جرّب الميزة (beta) اليوم` | `⟨(beta)⟩` | Works |
+| 6 | ``شغّل `npm install` الأول`` | marks go **inside** the backticks | Known bug |
+
+**Step 5.** Paste a line, then click **Check text** (not Fix).
+
+| # | Paste this | Correct answer | What the app says |
+|---|---|---|---|
+| 7 | `السعر $5,000, شامل الVAT?` | 2 issues | 2 issues (works) |
+| 8 | `السعر $5,000.` | price not isolated | "clean" (known bug) |
+| 9 | `الـAPI شغال, جرّبه` | `,` should be `،` | "clean" (known bug) |
+
+**Pass:** rows 1–5 and 7 are as expected. Rows 6, 8, 9 are known bugs
+(`docs/ROADMAP.md`), not new failures.
+
+---
+
+## Tool and tests
+
+**Step 6.**
+
+```powershell
+python tools/bidi_ar_en.py --demo
+```
+
+**Pass:** 16 `PASS` lines, no `FAIL`.
+
+**Step 7.**
+
+```powershell
+python -m unittest discover tests
+```
+
+**Pass:** the last line is `OK`.
+
+**Step 8.**
+
+```powershell
+node tests/test_script_parity.mjs
+```
+
+**Pass:** the last line is `all 32 parity checks passed`.
+
+---
+
+## Models: before vs after the skill
+
+The eval asks each model the same 10 Arabic prompts (`eval/prompts.json`)
+two times:
 
 | Run | System prompt |
 |---|---|
 | Before | `You are a helpful assistant.` |
 | After | the full text of `SKILL.md` |
 
-The prompts are in `eval/prompts.json`. They contain prices, versions, %,
-units, a URL, parentheses, code, Arabic-Indic digits and 4 dialects.
+The prompts contain prices, versions, %, units, a URL, parentheses, code,
+Arabic-Indic digits and 4 dialects. Answers are saved in `eval/results.json`.
+If you run the same model again, the new answers replace the old ones.
 
-### C1. Local model (free): LM Studio or Ollama
+### Qwen in LM Studio (free, local)
 
-1. Start the local server and load a model:
+**Step 9. Start LM Studio's server and load the model:**
 
 ```powershell
 lms server start
@@ -84,55 +126,94 @@ lms server start
 lms load qwen/qwen3-4b-thinking-2507 -c 16384 --identifier qwen3-4b -y
 ```
 
-   Use a context of at least 8,000 tokens. SKILL.md is about 3,000 tokens.
+`-c 16384` is important: SKILL.md is long, and a small context cuts it.
 
-2. Run the eval:
+**Step 10. Run the eval:**
 
 ```powershell
-python eval/run_eval.py --provider openai --base-url http://localhost:1234/v1 --model qwen3-4b --label "Qwen3 4B (local)"
+python eval/run_eval.py --provider openai --base-url http://localhost:1234/v1 --model qwen3-4b --label "Qwen3 4B Thinking (local)" --max-tokens 12000
 ```
 
-   For Ollama use `--base-url http://localhost:11434/v1` and the Ollama model name.
+It prints one line per answer, 20 lines in total. A thinking model is slow
+(1–3 min per answer). `--max-tokens 12000` stops it from using all tokens
+on thinking.
 
-### C2. Claude through Claude Code (uses your Claude plan)
+**Pass:** no line says `ERROR`. If one does, run only that prompt again,
+for example:
+
+```powershell
+python eval/run_eval.py --provider openai --model qwen3-4b --label "Qwen3 4B Thinking (local)" --max-tokens 12000 --conditions after --only p07
+```
+
+For **Ollama**, use `--base-url http://localhost:11434/v1` and the model
+name from `ollama list`.
+
+### Claude through the Claude Code CLI (uses your Claude plan)
+
+The script runs `claude -p` with only our system prompt: no tools, no
+settings, no MCP servers, in an empty folder. So "before" is the bare model.
+
+**Step 11. Test with one prompt first (2 calls):**
+
+```powershell
+python eval/run_eval.py --provider claude-cli --model sonnet --label "Claude Sonnet" --only p01
+```
+
+**Pass:** 2 lines with `chars`, no `ERROR`.
+
+**Step 12. Run all prompts (20 calls):**
 
 ```powershell
 python eval/run_eval.py --provider claude-cli --model sonnet --label "Claude Sonnet"
 ```
 
-The script runs Claude with only our system prompt: no tools, no settings,
-no MCP servers. So "before" is the bare model.
+For other Claude models, change `--model` and `--label`, for example
+`--model opus --label "Claude Opus"` or `--model haiku --label "Claude Haiku"`.
 
-### C3. A model you only have in a web chat (ChatGPT, Gemini, ...)
+### ChatGPT, Gemini or another web chat (copy and paste)
 
-1. Make a template:
+**Step 13. Make a template** (change the name for each model):
 
 ```powershell
 python eval/run_eval.py --make-template chatgpt-web
 ```
 
-2. Open `eval/manual/chatgpt-web.json`. For each prompt:
-   - **before**: new chat, paste the prompt, copy the answer into `"before"`.
-   - **after**: new chat, paste all of `SKILL.md` first, then the prompt,
-     copy the answer into `"after"`.
-3. Import it:
+**Step 14. Fill it in.** Open `eval/manual/chatgpt-web.json`. For each prompt:
+
+1. **before**: open a new chat, paste the `prompt`, copy the answer into `"before"`.
+2. **after**: open a new chat, paste all of `SKILL.md` first, then the
+   `prompt`. Copy the answer into `"after"`.
+
+Then import it:
 
 ```powershell
 python eval/run_eval.py --import eval/manual/chatgpt-web.json
 ```
 
-   Note: copy-paste from a web chat can remove the invisible isolate marks.
-   Then "after" looks worse than it is.
+Note: copy and paste from a web page can remove the invisible isolate
+marks. Then "after" can look worse than it really is.
 
-### C4. Make the report
+### Report
+
+**Step 15. Build and open the report:**
 
 ```powershell
 python eval/report.py
 ```
 
-Open `eval/report.html`. It shows a summary table and, per model, the
-before and after answers side by side in RTL. Tick **Show hidden direction
-marks** to see the isolates.
+```powershell
+start eval/report.html
+```
+
+The report shows:
+
+- a summary table, one row per model and run (before / after)
+- per model, the before and after answers side by side in RTL
+
+Tick **Show hidden direction marks** to see the isolates.
+
+Optional: write your own naturalness notes in `eval/notes.json`
+(`{"model label": {"p01": "note", ...}}`), then run step 15 again.
 
 ### What the numbers mean
 
@@ -140,6 +221,7 @@ marks** to see the isolates.
 |---|---|---|
 | BiDi risk (sum) | risky runs + ASCII punctuation + glued ال + unbalanced isolates | 0 |
 | Risky runs not isolated | English runs with digits or symbols (`$5,000`, `v2.4.1`, a URL), or ASCII `, ; ? ! : ( )` right after them, with no isolate | 0 |
+| All English runs not isolated | context only: plain words like `الـAPI` count here | — |
 | Runs isolated by the model | how many times the model wrapped a run itself | higher after |
 | ASCII , ; ? in Arabic clause | should be `، ؛ ؟` | 0 |
 | ال glued to English | `الAPI` instead of `الـAPI` | 0 |
@@ -147,13 +229,15 @@ marks** to see the isolates.
 | Share of English words | context only; very high means "ping-pong" switching | low |
 
 **Facts vs judgment:** all columns are measured by code. The
-"Naturalness note" column is a human judgment, from `eval/notes.json`.
-10 prompts with one run each give an indication, not statistics.
+"Naturalness note" column is a human judgment. 10 prompts with one run
+each give an indication, not statistics.
 
 ---
 
 ### ملخص بالعربي
 
-- **الموقع:** افتح `index.html`، الصق الجمل في جدول A، واضغط Fix. الصفوف ١ إلى ٥ لازم تشتغل. الصفوف ٦ إلى ٨ أخطاء معروفة.
-- **الأداة:** شغّل الأوامر الثلاثة في B. لازم تشوف PASS و OK فقط.
-- **الموديلات:** شغّل `eval/run_eval.py` لكل موديل، وبعدين `eval/report.py`، وافتح `eval/report.html` عشان تقارن قبل وبعد الـskill.
+١. هات الفرع `claude/model-eval` (الخطوة ١).
+٢. افتح `index.html`، والصق الجمل في جدولَي الخطوة ٤ و٥. الصفوف ٦ و٨ و٩ أخطاء معروفة.
+٣. شغّل أوامر الخطوات ٦ إلى ٨. لازم تشوف PASS و OK فقط.
+٤. شغّل `eval/run_eval.py` لكل موديل: Qwen (الخطوة ١٠)، وClaude (الخطوة ١١ ثم ١٢)، وChatGPT أو Gemini بالنسخ واللصق (الخطوة ١٣ و١٤).
+٥. شغّل `eval/report.py` وافتح `eval/report.html` عشان تقارن قبل وبعد الـskill.
