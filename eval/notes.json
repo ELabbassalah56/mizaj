@@ -1,0 +1,14 @@
+{
+ "Qwen3 4B Thinking (local)": {
+  "p01": "Before: OK, but VAT without الـ and price not isolated. After: short and correct, price isolated.",
+  "p02": "Before: natural MSA, translates ms to مللي ثانية. After: version and units isolated; 'للإستخدام' has a wrong hamza.",
+  "p03": "Asked for Egyptian. Before: grammar error 'فتح المتصفح' (should be افتح). After: friendlier, but 'الـlocalhost:3000' is not isolated.",
+  "p04": "Before: fluent MSA, translates model/test set. After: shorter, keeps English terms, numbers not isolated.",
+  "p05": "Before: URL not isolated. After: URL isolated, but 'الـsetup دليل جديد' is broken word order.",
+  "p06": "Asked for Levantine; both are mostly MSA. Before: 'ميزة داكنة' is a bad translation. After: better, (beta) isolated.",
+  "p07": "Before: '٣ٰ٪' is a garbled digit. After: says ٣٩٪, but the prompt says ٣٠٪ (wrong fact), and it repeats itself.",
+  "p08": "Before: fluent, code not isolated. After: over-uses English (الـuser, الـoperation, security protocols): ping-pong switching.",
+  "p09": "Asked for Gulf. Both are light Gulf. After: 'بـس' has a wrong tatweel.",
+  "p10": "Before: translates GB to جيجابايت, date not isolated. After: every number+unit isolated, clean."
+ }
+}
