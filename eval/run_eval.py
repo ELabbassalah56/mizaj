@@ -115,7 +115,7 @@ def run(args: argparse.Namespace) -> int:
     label = args.label or args.model
     prompts = [p for p in spec["prompts"] if not args.only or p["id"] in args.only]
     records = []
-    for condition in ("before", "after"):
+    for condition in args.conditions:
         system = system_prompt(condition, spec)
         for p in prompts:
             user = p["text"] + spec["user_suffix"]
@@ -127,7 +127,8 @@ def run(args: argparse.Namespace) -> int:
                                       args.max_tokens, os.environ.get(args.api_key_env or "", None))
                 else:
                     raw, meta = call_claude_cli(args.model, system, user)
-                output, error = clean(raw), None
+                output = clean(raw)
+                error = None if output else "empty answer (thinking used all max_tokens?)"
             except Exception as exc:  # keep going; the report shows the error
                 output, error = "", str(exc)[:300]
             rec = {"model": label, "provider": args.provider, "condition": condition,
@@ -185,6 +186,8 @@ def main() -> int:
     ap.add_argument("--max-tokens", type=int, default=4096,
                     help="high, so thinking models still reach the answer")
     ap.add_argument("--only", nargs="*", help="run only these prompt ids")
+    ap.add_argument("--conditions", nargs="*", default=["before", "after"],
+                    choices=["before", "after"], help="run only these conditions")
     ap.add_argument("--make-template", metavar="NAME")
     ap.add_argument("--import", dest="import_path", metavar="FILE")
     args = ap.parse_args()
