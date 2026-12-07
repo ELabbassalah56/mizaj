@@ -42,11 +42,19 @@ RLM = "\u200f"  # RIGHT-TO-LEFT MARK
 # Broad candidate run: Latin/digit-led, tech punctuation, spaces between
 # Latin-led words ("error handling", "API Gateway", "npm install"). Arabic
 # letters are not in the class, so a run stops at the first Arabic letter.
-_RUN = re.compile(
-    r"[\$A-Za-z0-9(]"
-    r"[A-Za-z0-9_.'’+#/&%@():\-]*"
-    r"(?:[ \t]+[\$A-Za-z0-9(][A-Za-z0-9_.'’+#/&%@():\-]*)*"
+#
+# Digits include ASCII, Arabic-Indic (U+0660-0669) and Extended Arabic-Indic
+# (U+06F0-06F9). A digit-group separator (",", Arabic comma U+060C, Arabic
+# thousands U+066C, Arabic decimal U+066B) joins the run only when a digit is
+# on both sides, so "$5,000" and "1.000,50" stay whole but "$5, then" keeps
+# its sentence comma outside the run.
+_DIGIT = "0-9\u0660-\u0669\u06F0-\u06F9"
+_START = rf"[\$A-Za-z{_DIGIT}(]"
+_BODY = (
+    rf"(?:[A-Za-z{_DIGIT}_.'’+#/&%@():\-]"
+    rf"|(?<=[{_DIGIT}])[,\u060C\u066B\u066C](?=[{_DIGIT}]))*"
 )
+_RUN = re.compile(rf"{_START}{_BODY}(?:[ \t]+{_START}{_BODY})*")
 
 _TRAILING = ".,;:!?،؛"
 _HAS_LATIN = re.compile(r"[A-Za-z]")
@@ -164,6 +172,19 @@ _DEMO = [
     ("الدقة 99.9% على الـtest set", "الدقة ⁦99.9%⁩ على الـ⁦test set⁩"),
     ("هل جرّبت الـdark mode؟", "هل جرّبت الـ⁦dark mode⁩؟"),
     ("الفصل 3 فيه الدرس", "الفصل 3 فيه الدرس"),  # bare digit: untouched
+    # Digit-group separators stay inside one run.
+    ("المبلغ 1,234.56 دولار", "المبلغ ⁦1,234.56⁩ دولار"),
+    ("المبلغ $1,234,567 بالضبط", "المبلغ ⁦$1,234,567⁩ بالضبط"),
+    ("المبلغ $5،000 فقط", "المبلغ ⁦$5،000⁩ فقط"),            # Arabic comma
+    ("المبلغ 1.000,50 يورو", "المبلغ ⁦1.000,50⁩ يورو"),      # European format
+    ("المبلغ $٥٬٠٠٠ فقط", "المبلغ ⁦$٥٬٠٠٠⁩ فقط"),            # Arabic-Indic + U+066C
+    ("النسبة ١٢٫٥% تقريباً", "النسبة ⁦١٢٫٥%⁩ تقريباً"),        # Arabic decimal U+066B
+    ("المبلغ $۵,۰۰۰ فقط", "المبلغ ⁦$۵,۰۰۰⁩ فقط"),            # Extended Arabic-Indic
+    # Sentence punctuation stays outside the run.
+    ("دفعت $5, then خلصت", "دفعت ⁦$5⁩, ⁦then⁩ خلصت"),
+    ("دفعت $5,000، وبعدين خلصت", "دفعت ⁦$5,000⁩، وبعدين خلصت"),
+    ("السعر $5,000.", "السعر ⁦$5,000⁩."),
+    ("الفصل ٣ فيه الدرس", "الفصل ٣ فيه الدرس"),              # bare Arabic-Indic digit
 ]
 
 
