@@ -8,7 +8,7 @@ was applied; in real output they don't display.
 
 - ❌ `الAPI ده بيعمل throttle للrequests عشان الlatency`
 - ✅ `الـAPI ده بيعمل throttle للـrequests عشان يقلل الـlatency.`
-- Why: definite article attaches with a hyphen (الـAPI); every English noun
+- Why: definite article attaches with a tatweel (الـAPI); every English noun
   gets the same treatment (للـrequests, الـlatency); sentence ends with an
   Arabic period.
 

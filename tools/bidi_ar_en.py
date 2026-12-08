@@ -49,7 +49,7 @@ RLM = "\u200f"  # RIGHT-TO-LEFT MARK
 # on both sides, so "$5,000" and "1.000,50" stay whole but "$5, then" keeps
 # its sentence comma outside the run.
 _DIGIT = "0-9\u0660-\u0669\u06F0-\u06F9"
-_START = rf"[\$A-Za-z{_DIGIT}(]"
+_START = rf"[\$A-Za-z{_DIGIT}(/]"
 _BODY = (
     rf"(?:[A-Za-z{_DIGIT}_.'’+#/&%@():\-]"
     rf"|(?<=[{_DIGIT}])[,\u060C\u066B\u066C](?=[{_DIGIT}]))*"
@@ -148,7 +148,7 @@ def check(text: str) -> List[str]:
                 continue
             before = line[m.start() - 1] if m.start() else ""
             after = line[m.end()] if m.end() < len(line) else ""
-            touches = any(c in "%$.,/:#-()0123456789" for c in (before + after))
+            touches = any(c in "%$.,/:#-()0123456789" for c in (before + run + after))
             if touches:
                 issues.append(
                     f"line {lineno}: unprotected run touches punctuation/digits: "
