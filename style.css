@@ -222,7 +222,8 @@ input:focus, textarea:focus, select:focus { outline: 2px solid rgba(12,107,87,.2
 .track-tag.dev { background: var(--night); color: var(--lime); }
 .howto-steps p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.7; }
 .howto-steps a { color: var(--green); text-underline-offset: 3px; }
-.howto-steps code { color: var(--green); }
+.howto-steps code { color: var(--green); overflow-wrap: anywhere; }
+.howto-tracks, .howto-track, .howto-steps li > div { min-width: 0; }
 
 .terminal { position: sticky; top: 24px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); border-radius: var(--radius); background: var(--night); box-shadow: 0 30px 80px rgba(16, 43, 37, .25); }
 .terminal-bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); }
@@ -249,7 +250,8 @@ input:focus, textarea:focus, select:focus { outline: 2px solid rgba(12,107,87,.2
   .hero-inner { grid-template-columns: 1fr; gap: 45px; padding-top: 64px; }
   .hero-sample { max-width: 620px; }
   .kit-strip { grid-template-columns: 1fr 1fr; }
-  .builder-grid, .fixer-grid, .howto-grid { grid-template-columns: 1fr; }
+  .builder-grid, .fixer-grid { grid-template-columns: 1fr; }
+  .howto-grid { grid-template-columns: minmax(0, 1fr); }
   .terminal { position: static; }
   .workflow-list { grid-template-columns: 1fr 1fr; }
   .nav-links { gap: 17px; }
@@ -263,7 +265,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid rgba(12,107,87,.2
   .hero-copy { font-size: .98rem; }
   .hero-sample { padding: 23px 20px; }
   .section { padding: 68px 0; }
-  .section-tinted { padding-inline: 15px; }
+  .section-tinted { width: 100%; padding-inline: 15px; }
   .kit-strip { grid-template-columns: 1fr; }
   .kit-strip > div { padding: 16px 20px; }
   .split-heading { grid-template-columns: 1fr; gap: 0; }
@@ -276,7 +278,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid rgba(12,107,87,.2
   .footer { align-items: flex-start; flex-direction: column; padding-block: 34px; }
   .footer-links { text-align: left; }
   .howto-steps li { padding: 18px 20px; }
-  .terminal-body { font-size: .76rem; }
+  .terminal-body { padding: 18px 16px 22px; font-size: .74rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
