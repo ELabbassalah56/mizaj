@@ -93,6 +93,7 @@
         <a href="#fixer">BiDi fixer</a>
         <a href="#examples">Examples</a>
         <a href="#workflow">Workflow</a>
+        <a href="#how-to">How to use</a>
       </div>
     </nav>
 
@@ -322,6 +323,56 @@
         </ul>
       </div>
     </section>
+
+    <section class="section section-tinted" id="how-to">
+      <div class="section-heading">
+        <p class="eyebrow dark">HOW TO USE</p>
+        <h2>Pick your path.</h2>
+        <p>Do you only want to write better mixed text? Follow the user steps. Do you want to change the skill, the workflow or the code? Follow the developer steps.</p>
+      </div>
+
+      <div class="howto-grid">
+        <div class="howto-tracks">
+          <div class="howto-track">
+            <div class="track-head"><span class="track-tag">USER</span><h3>I want to use the kit</h3><p>No install. No account. Everything runs in your browser.</p></div>
+            <ol class="howto-steps">
+              <li><span>01</span><div><h4>Build a prompt</h4><p>Go to the <a href="#builder">Prompt builder</a>. Fill in the brief. Click <strong>Generate prompts</strong>.</p></div></li>
+              <li><span>02</span><div><h4>Send it to your AI model</h4><p>Copy the system prompt and the task prompt into ChatGPT, Claude, or any other model. Tip: you can also paste <a href="https://github.com/ELabbassalah56/mizaj/blob/main/skill/arabic-english-mixed-writing/SKILL.md"><code>SKILL.md</code></a> as the instructions.</p></div></li>
+              <li><span>03</span><div><h4>Fix the answer</h4><p>Paste the model answer into the <a href="#fixer">BiDi fixer</a>. Select the wrapping mode for your destination. Click <strong>Fix text</strong>, then copy the output.</p></div></li>
+              <li><span>04</span><div><h4>Check the rules</h4><p>Compare your text with the <a href="#examples">examples</a> and <a href="#workflow">the five rules</a>.</p></div></li>
+            </ol>
+          </div>
+
+          <div class="howto-track">
+            <div class="track-head"><span class="track-tag dev">DEVELOPER</span><h3>I want to change or extend it</h3><p>The site is static HTML, CSS and JS. There is no build step.</p></div>
+            <ol class="howto-steps">
+              <li><span>01</span><div><h4>Get the code</h4><p>Run <code>git clone https://github.com/ELabbassalah56/mizaj.git</code>. Open <code>index.html</code> in your browser.</p></div></li>
+              <li><span>02</span><div><h4>Edit the skill</h4><p>The skill is in <a href="https://github.com/ELabbassalah56/mizaj/tree/main/skill/arabic-english-mixed-writing"><code>skill/arabic-english-mixed-writing/</code></a>. If you change a rule, change it in <code>SKILL.md</code> and in <code>script.js</code> too.</p></div></li>
+              <li><span>03</span><div><h4>Follow the workflow</h4><p>Read <a href="https://github.com/ELabbassalah56/mizaj/blob/main/skill/arabic-english-mixed-writing/references/workflow.md"><code>workflow.md</code></a>, <a href="https://github.com/ELabbassalah56/mizaj/blob/main/skill/arabic-english-mixed-writing/references/prompt-templates.md"><code>prompt-templates.md</code></a> and <a href="https://github.com/ELabbassalah56/mizaj/blob/main/skill/arabic-english-mixed-writing/references/examples.md"><code>examples.md</code></a>.</p></div></li>
+              <li><span>04</span><div><h4>Run the tests</h4><p><code>python -m unittest discover tests</code> and <code>node tests/test_script_parity.mjs</code>. The full guide is in <a href="https://github.com/ELabbassalah56/mizaj/blob/main/docs/HOW_TO_TEST.md"><code>docs/HOW_TO_TEST.md</code></a>.</p></div></li>
+              <li><span>05</span><div><h4>Send your change</h4><p>Open an <a href="https://github.com/ELabbassalah56/mizaj/issues">issue</a> or a <a href="https://github.com/ELabbassalah56/mizaj/pulls">pull request</a> on GitHub.</p></div></li>
+            </ol>
+          </div>
+        </div>
+
+        <aside class="terminal" aria-label="About the author">
+          <div class="terminal-bar" aria-hidden="true">
+            <span class="dot dot-red"></span><span class="dot dot-amber"></span><span class="dot dot-green"></span>
+            <span class="terminal-title">esalah@mizaj: ~</span>
+          </div>
+          <pre class="terminal-body"><span class="t-prompt">esalah@mizaj:~$</span> whoami
+<span class="t-out">Esalah · ELabbassalah56</span>
+<span class="t-prompt">esalah@mizaj:~$</span> echo $NAME_AR
+<bdi class="t-ar" lang="ar" dir="rtl">العباس صلاح</bdi>
+<span class="t-prompt">esalah@mizaj:~$</span> cat about.txt
+<span class="t-key">email </span> <a href="mailto:abassalah92@gmail.com">abassalah92@gmail.com</a>
+<span class="t-key">github</span> <a href="https://github.com/ELabbassalah56">github.com/ELabbassalah56</a>
+<span class="t-key">repo  </span> <a href="https://github.com/ELabbassalah56/mizaj">github.com/ELabbassalah56/mizaj</a>
+<span class="t-key">issues</span> <a href="https://github.com/ELabbassalah56/mizaj/issues">open an issue or a pull request</a>
+<span class="t-prompt">esalah@mizaj:~$</span> <span class="t-cursor" aria-hidden="true"></span></pre>
+        </aside>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -329,7 +380,10 @@
       <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">م</span><span>mizaj</span></a>
       <p>A portable writing kit for humans and AI models.</p>
     </div>
-    <p class="footer-note">Start with <code>skill/arabic-english-mixed-writing/SKILL.md</code></p>
+    <div class="footer-links">
+      <p class="footer-note">Start with <code>skill/arabic-english-mixed-writing/SKILL.md</code></p>
+      <p><a href="mailto:abassalah92@gmail.com">abassalah92@gmail.com</a> · <a href="https://github.com/ELabbassalah56">GitHub</a> · <a href="https://github.com/ELabbassalah56/mizaj">Source code</a></p>
+    </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
