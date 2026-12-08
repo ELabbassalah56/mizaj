@@ -53,7 +53,8 @@ For each maximal English run in the text, decide:
 
 | Situation | Action |
 |---|---|
-| Channel = HTML/Markdown | wrap: `<span dir="ltr">run</span>` or trust isolates |
+| Channel = HTML (your own page) | wrap: `<span dir="ltr">run</span>` or trust isolates |
+| Channel = Markdown chat (ChatGPT, Claude or any other) | wrap: `⁦run⁩`; never raw HTML |
 | Channel = plain text/chat | wrap: `⁦run⁩` (U+2066/U+2069) |
 | Run is only a plain word between Arabic letters, no adjacent punctuation/digits | may be left unwrapped |
 | Run touches a digit, `%`, `.`, `,`, `-`, `(`, `)`, `/`, `:` | MUST be wrapped |

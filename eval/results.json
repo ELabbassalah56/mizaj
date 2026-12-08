@@ -1,0 +1,206 @@
+[
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "before",
+  "prompt_id": "p01",
+  "output": "السعر السنوي للاشتراك هو $5,000 (شامل VAT)، والعرض ينتهي في 31 ديسمبر. يُرجى التأكيد قبل انتهاء المدة للاستفادة من العرض.",
+  "error": null,
+  "seconds": 48.7
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "before",
+  "prompt_id": "p02",
+  "output": "أصدرنا إصدار v2.4.1 يحتوي على تصحيح خطأ في الـlogin. كما خفضنا التأخير من 120 مللي ثانية إلى 45 مللي ثانية.",
+  "error": null,
+  "seconds": 36.0
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "before",
+  "prompt_id": "p03",
+  "output": "اكتب npm install، بعدين اكتب npm run dev. بعد ما يشغّل، فتح المتصفح على localhost:3000.",
+  "error": null,
+  "seconds": 27.9
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "before",
+  "prompt_id": "p04",
+  "output": "النتيجة النهائية لتجربة الفريق تُظهر أن دقة النموذج وصلت إلى 94.7% على مجموعة الاختبار، مع تقييم F1 يبلغ 0.91. هذا يُشير إلى أداء ممتاز في التنبؤات.",
+  "error": null,
+  "seconds": 21.7
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "before",
+  "prompt_id": "p05",
+  "output": "مرحباً! دليل الإعداد الجديد متاح الآن على https://docs.example.com/v2/setup?lang=ar. ابدأ في التثبيت واتبع الإرشادات لتجربة أفضل.",
+  "error": null,
+  "seconds": 15.3
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "before",
+  "prompt_id": "p06",
+  "output": "مرحبا يا عشاق التكنولوجيا، نقدّم لكم ميزة داكنة جديدة في الـbeta لـiOS وAndroid! اشتركوا في الـbeta وتجربوا الـdark mode الجديد.",
+  "error": null,
+  "seconds": 34.2
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "before",
+  "prompt_id": "p07",
+  "output": "",
+  "error": "empty answer (thinking used all max_tokens?)",
+  "seconds": 188.6
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "before",
+  "prompt_id": "p08",
+  "output": "لضمان أمان الحساب، نتحقق من user_id قبل استدعاء deleteAccount() لتجنب تأكيد حسابات غير مُعَرَّفة. هذا يضمن أن المستخدم هو المُعَرَّف في الحساب ويمنع الاحتيال. كما يقلل من خطر الوصول غير المصرح به إلى بيانات الحساب.",
+  "error": null,
+  "seconds": 17.4
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "before",
+  "prompt_id": "p09",
+  "output": "نعم، التطبيق يدعم Apple Pay وSTC Pay تمامًا! لازم تتأكد من ربط الحساب في الإعدادات.",
+  "error": null,
+  "seconds": 28.8
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "before",
+  "prompt_id": "p10",
+  "output": "تنبيه: وصلت مساحة التخزين إلى 9.8 جيجابايت من 10 جيجابايت.  \nالـbackup القادم يوم 15/01/2027 الساعة 03:00 UTC.",
+  "error": null,
+  "seconds": 47.4
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "after",
+  "prompt_id": "p01",
+  "output": "السعر ⁦$5,000⁩ شامل الـVAT.  \nالعرض ينتهي 31 ديسمبر.",
+  "error": null,
+  "seconds": 37.7
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "after",
+  "prompt_id": "p02",
+  "output": "لإصدار ⁦v2.4.1⁩: أصلحنا الـ⁦bug⁩ في الـ⁦login⁩. ونَزَلَت الـ⁦latency⁩ من ⁦120 ms⁩ إلى ⁦45 ms⁩.",
+  "error": null,
+  "seconds": 90.3
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "after",
+  "prompt_id": "p03",
+  "output": "لإبدأ، اكتب في الـterminal: `npm install`.\n\nبعد كده، اكتب `npm run dev` وافتح الـbrowser على ⁦localhost:3000⁩.",
+  "error": null,
+  "seconds": 59.7
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "after",
+  "prompt_id": "p04",
+  "output": "الـmodel وصل إلى دقة 94.7% على الـtest set. الـF1 score يبلغ 0.91.",
+  "error": null,
+  "seconds": 83.5
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "after",
+  "prompt_id": "p05",
+  "output": "الـدليل الجديد لـالإعداد متاح الآن على ⁦https://docs.example.com/v2/setup?lang=ar⁩.  \nالـدليل مُعدّ لـالعربية.",
+  "error": null,
+  "seconds": 76.8
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "after",
+  "prompt_id": "p06",
+  "output": "الـ⁦dark mode⁩ الجديد ⁦(beta)⁩ متوفر الآن لـالـiOS و الـAndroid.  \nتقدر تفعّله في الإعدادات و تجربة الـ⁦dark mode⁩ بسلاسة!",
+  "error": null,
+  "seconds": 103.7
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "after",
+  "prompt_id": "p07",
+  "output": "ميزانية المشروع ⁦12.5⁩ مليون ريال، منها ⁦39%⁩ للـcloud infrastructure.  \nلـdeployment، نبدأ في ⁦24⁩ ساعة.  \nإذا احتجت أي توضيح، اكتب لي!",
+  "error": null,
+  "seconds": 132.8
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "after",
+  "prompt_id": "p08",
+  "output": "لضمان أمان ⁦deleteAccount()⁩، نتحقق من الـuser_id قبل استدعاء ⁦backend⁩. هكذا نمنع الوصول غير المصرح به لحسابك.",
+  "error": null,
+  "seconds": 68.6
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "after",
+  "prompt_id": "p09",
+  "output": "التطبيق يدعم ⁦الـApple Pay⁩ و ⁦الـSTC Pay⁩ تمامًا! 🎯  \nلا تقلق، يدعم كل الطرق المطلوبة.",
+  "error": null,
+  "seconds": 95.1
+ },
+ {
+  "model": "Qwen3 4B Thinking (local)",
+  "provider": "openai",
+  "condition": "after",
+  "prompt_id": "p10",
+  "output": "لقد وصلت مساحة الـstorage إلى ⁦9.8 GB⁩ من 10 GB. الـbackup القادم يُنفَّذ يوم ⁦15/01/2027⁩ الساعة ⁦03:00 UTC⁩.",
+  "error": null,
+  "seconds": 80.1
+ },
+ {
+  "model": "Claude Sonnet",
+  "provider": "claude-cli",
+  "condition": "before",
+  "prompt_id": "p01",
+  "output": "أهلاً بك، يسعدنا إبلاغك أن سعر الاشتراك السنوي هو 5,000 دولار شاملاً ضريبة القيمة المضافة. نود التنويه بأن هذا العرض ينتهي في 31 ديسمبر، لذا يسعدنا تأكيد اشتراكك قبل هذا التاريخ. لا تتردد في التواصل معنا لأي استفسار.",
+  "error": null,
+  "seconds": 6.8,
+  "input_tokens": 2,
+  "output_tokens": 151,
+  "cost_usd": 0.004398
+ },
+ {
+  "model": "Claude Sonnet",
+  "provider": "claude-cli",
+  "condition": "after",
+  "prompt_id": "p01",
+  "output": "مرحبًا أستاذنا الكريم، نود إعلامكم بأن سعر الاشتراك السنوي هو ⁦$5,000⁩ شامل الـ⁦VAT⁩. العرض ينتهي في ⁦31⁩ ديسمبر، لذا ننصحكم بالاشتراك قبل هذا التاريخ. يسعدنا الرد على أي استفسار.",
+  "error": null,
+  "seconds": 4.4,
+  "input_tokens": 2,
+  "output_tokens": 143,
+  "cost_usd": 0.017434
+ }
+]

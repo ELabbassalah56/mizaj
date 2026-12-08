@@ -8,15 +8,16 @@ const PDI = "\u2069";
 const LRM = "\u200e";
 const $ = (selector) => document.querySelector(selector);
 
-const systemRules = `You write Arabic for bilingual Arabic/English readers. Sentences are grammatically Arabic (right-to-left) with English technical terms, brands, and code as inline left-to-right units — never transliterated, never glued without a hyphen.
+const systemRules = `You write Arabic for bilingual Arabic/English readers. Sentences are grammatically Arabic (right-to-left) with English technical terms, brands, and code as inline left-to-right units — never transliterated, never glued to Arabic letters without a tatweel (ـ).
 
 RULES
-1. Keep English only for: technical terms without a settled Arabic equivalent, brand/product names, code/commands/identifiers, and industry titles the audience actually uses. Translate everything else into natural Arabic.
-2. Sentence grammar is 100% Arabic. English fills noun slots only. Attach الـ and pronouns with a hyphen: الـAPI، الـtoken تبعتك. Never write transliterations like كمبيوتر or glued forms like والAPI.
-3. Variety: {{VARIETY}}. Register: {{REGISTER}}. Stay consistent; do not mix dialects.
+1. Keep English only for: technical terms without a settled Arabic equivalent, brand/product names, code/commands/identifiers, and industry titles the audience actually uses. Translate everything else into natural Arabic.If a common Arabic word exists, use it: Desktop → سطح المكتب، Drivers → التعريفات، Settings → الإعدادات، File → ملف..
+2. Sentence grammar is 100% Arabic. English fills noun slots only. Attach الـ to an English word with a tatweel (ـ, U+0640), with no space and no hyphen: الـAPI، للـrequests. Pronouns never attach to English words; use a separate word: الـtoken بتاعك (Egyptian), الـtoken تبعتك (Levantine), الـtoken الخاص بك (MSA). Never write transliterations of tech terms like ديبلوي or كاش, and never glued or hyphenated forms like والAPI or ال-API.
+3. Variety: {{VARIETY}}. Register: {{REGISTER}}. Register meanings: formal = written MSA style, no slang; neutral = polite everyday language with light dialect; casual = spoken dialect, like a chat message to a teammate. Stay consistent; do not mix dialects.
 4. BiDi safety for channel = {{CHANNEL}}:
-   - plain-text: wrap every English run touching digits or punctuation in U+2066…U+2069 (⁦…⁩). Versions, prices, percentages, and number+unit pairs are single wrapped runs: ⁦v2.4.1⁩، ⁦$5,000⁩، ⁦99.9%⁩، ⁦12 ms⁩.
+   - plain-text: wrap in U+2066…U+2069 (⁦…⁩) every English run that contains or touches a digit, slash, dot, or other punctuation. A name with a number, an ID, or a path is one run: ⁦Raspberry Pi 5⁩، ⁦PID 1⁩، ⁦/dev/video0⁩. Versions, prices, percentages, and number+unit pairs are single wrapped runs too: ⁦v2.4.1⁩، ⁦$5,000⁩، ⁦99.9%⁩، ⁦12 ms⁩.
    - HTML: wrap those runs in <span dir="ltr">…</span> instead. Inline code uses <code dir="ltr">…</code>.
+   - Markdown (chat apps such as ChatGPT or Claude): raw HTML does not render there, so never output <span> or <code> tags. Use the ⁦…⁩ wrappers from the plain-text rule. Put commands and paths in inline code and wrap the whole code span: ⁦\`/dev/video0\`⁩.
    - Use Arabic clause punctuation ، ؛ ؟ outside English runs; ASCII , . ? only inside them. Keep parentheticals in one language.
 5. Typography: no decorative tashkeel; correct ة/ه, ى/ي, and hamza; English keeps original casing (API, iOS, OAuth). Digits: {{DIGITS}}.
 6. Before answering, silently check: Arabic grammar end-to-end; no lazy untranslated words; all risky English runs wrapped; punctuation on the correct side.
@@ -28,7 +29,7 @@ const examples = [
     title: "Price and VAT",
     bad: "السعر $5,000, شامل الVAT.",
     good: "السعر ⁦$5,000⁩ شامل الـVAT.",
-    note: "Price isolated as one LTR run; الـ attached with a hyphen."
+    note: "Price isolated as one LTR run; الـ attached with a tatweel."
   },
   {
     title: "Commands in a sentence",
@@ -92,14 +93,15 @@ CHANNEL: ${f.channel}
 LENGTH: ${f.length}
 MUST-KEEP ENGLISH TERMS: ${f.terms}
 
-Work in three passes:
+Work in four passes:
 1. Draft the sentence(s) in Arabic with ⟦ ⟧ slots for English terms.
-2. Fill each slot with one English unit, attaching الـ with a hyphen when needed.
+2. Fill each slot with one English unit, attaching الـ with a tatweel (ـ) when needed.
 3. Run the language pass and the BiDi direction pass for the selected channel.
+4. Compare A and B: every English term in A must be in B, and every term in B must be in A. Fix A or B until they match.
 
 Return only:
 A. The final copy, ready to paste.
-B. A one-line note listing the English terms you kept.`;
+B. One line that lists the English terms in A, copied exactly as written in A. Do not add any other claims to B.`;
 
   $("#system-output").value = system;
   $("#task-output").value = task;
@@ -142,7 +144,7 @@ function toast(message) {
 // (U+06F0-06F9). A digit-group separator (",", U+060C, U+066B, U+066C) joins
 // the run only between two digits: "$5,000" stays whole, "$5, then" does not.
 const DIGIT = "0-9\\u0660-\\u0669\\u06F0-\\u06F9";
-const RUN_START = `[\\$A-Za-z${DIGIT}(]`;
+const RUN_START = `[\\$A-Za-z${DIGIT}(/]`;
 const RUN_BODY = `(?:[A-Za-z${DIGIT}_.'’+#/&%@():\\-]|(?<=[${DIGIT}])[,\\u060C\\u066B\\u066C](?=[${DIGIT}]))*`;
 const RUN = new RegExp(`${RUN_START}${RUN_BODY}(?:[ \\t]+${RUN_START}${RUN_BODY})*`, "g");
 const PROTECTED = /(\u2066[\s\S]*?\u2069)|(<span\b[^>]*\bdir=["']?ltr["']?[^>]*>[\s\S]*?<\/span>)|(```[\s\S]*?```)/gi;
@@ -233,7 +235,7 @@ function checkBidi(text) {
       if (!run || !worthWrapping(run)) continue;
       const before = match.index > 0 ? line[match.index - 1] : "";
       const after = match.index + match[0].length < line.length ? line[match.index + match[0].length] : "";
-      if (/[%$.,/:#\-()0-9]/.test(before + after)) {
+      if (/[%$.,/:#\-()0-9]/.test(before + run + after)) {
         issues.push(`Line ${index + 1}: “${run}” touches punctuation or digits and needs a direction wrapper.`);
       }
       const following = line.slice(match.index + match[0].length, match.index + match[0].length + 3);
@@ -318,8 +320,8 @@ async function savePreset() {
   const preset = fields();
   setPresetStatus("Saving…", false);
   try {
-    if (window.ergo && ergo.db) {
-      await ergo.db.set("mizaj-preset", preset);
+    if (window.mizaj && mizaj.db) {
+      await mizaj.db.set("mizaj-preset", preset);
       setPresetStatus("Preset saved for your next visit.", false);
     } else {
       localStorage.setItem("mizaj-preset", JSON.stringify(preset));
@@ -334,8 +336,8 @@ async function loadPreset(announce = true) {
   if (announce) setPresetStatus("Loading…", false);
   try {
     let preset = null;
-    if (window.ergo && ergo.db) {
-      preset = await ergo.db.get("mizaj-preset");
+    if (window.mizaj && mizaj.db) {
+      preset = await mizaj.db.get("mizaj-preset");
     } else {
       const saved = localStorage.getItem("mizaj-preset");
       preset = saved ? JSON.parse(saved) : null;

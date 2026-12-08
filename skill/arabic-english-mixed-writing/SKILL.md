@@ -44,9 +44,9 @@ Translate everything else. If a common, unambiguous Arabic word exists
   Arabic. The English term is a *noun/unit* dropped into an Arabic slot.
   - ✅ "استخدمنا الـAPI عشان نربط الـfrontend بالـbackend."
   - ❌ "We used the الـAPI to نربط the backend" (ping-pong switching).
-- Attach the Arabic definite article **الـ** to English terms with a hyphen:
+- Attach the Arabic definite article **الـ** to English terms with a tatweel (ـ, U+0640), not a hyphen:
   الـAPI, الـcache. This reads naturally and keeps direction stable.
-- Arabic pronouns/suffixes attach with a hyphen too: الـtoken تبعتك (dialect),
+-Arabic pronouns do not attach to English words; use a separate word: الـtoken تبعتك (dialect),
   الـtoken الخاص بك (MSA). Never glue letters directly: not "APIنا".
 - Verb + English object: keep the verb Arabic and conjugate normally:
   "رح نعمل deploy بكرة" / "سنقوم بالـdeploy غدًا".
@@ -81,8 +81,9 @@ rules so rendering is deterministic:
 7. **Never** rely on spaces alone to separate an English run from Arabic
    punctuation; spaces are weak-directional and collapse visually.
 
-If the target is HTML/Markdown rendered by a real browser, isolates are still
-safe, but you may instead wrap runs in `<span dir="ltr">...</span>`.
+If the target is an HTML page you control, isolates are still safe, but you may
+instead wrap runs in `<span dir="ltr">...</span>`. Markdown chat apps (ChatGPT,
+Claude, or any other) do not render raw HTML: use isolates there.
 
 ## 4. Register and dialect
 
@@ -113,7 +114,7 @@ safe, but you may instead wrap runs in `<span dir="ltr">...</span>`.
 
 - [ ] Sentence grammar is Arabic end-to-end; English only fills noun slots.
 - [ ] Every English run is a real term/brand/code, not a lazy untranslated word.
-- [ ] الـ article and pronouns attached with hyphens, not glued letters.
+- [ ] الـ article attached with a tatweel (ـ); pronouns as separate words.
 - [ ] No transliteration of standard tech terms; no half-translated phrases.
 - [ ] Every English run touching digits/punctuation is isolated (⁦...⁩) or
       wrapped in dir="ltr".

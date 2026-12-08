@@ -1,0 +1,26 @@
+{
+  "baseline_system": "You are a helpful assistant.",
+  "user_suffix": "\n\nاكتب الرد كنص عادي (plain text) لتطبيق دردشة، في ٢ إلى ٤ جمل فقط.",
+  "prompts": [
+    {"id": "p01", "topic": "price + VAT", "variety": "MSA",
+     "text": "اكتب رسالة قصيرة لعميل: سعر الاشتراك السنوي $5,000 شامل الـVAT، والعرض ينتهي 31 ديسمبر."},
+    {"id": "p02", "topic": "version + units", "variety": "MSA",
+     "text": "اكتب ملاحظة إصدار قصيرة للإصدار v2.4.1 من تطبيقنا: أصلحنا bug في الـlogin، والـlatency نزلت من 120 ms إلى 45 ms."},
+    {"id": "p03", "topic": "commands", "variety": "Egyptian",
+     "text": "اشرح لمبتدئ بالعامية المصرية إزاي يشغّل المشروع: يكتب npm install وبعدين npm run dev ويفتح localhost:3000."},
+    {"id": "p04", "topic": "percent + decimals", "variety": "MSA",
+     "text": "لخّص نتيجة التجربة لفريق العمل: دقة الـmodel وصلت 94.7% على الـtest set، والـF1 score هو 0.91."},
+    {"id": "p05", "topic": "URL", "variety": "MSA",
+     "text": "اكتب إشعارًا للمستخدمين أن دليل الإعداد الجديد موجود على https://docs.example.com/v2/setup?lang=ar"},
+    {"id": "p06", "topic": "parentheses (beta)", "variety": "Levantine",
+     "text": "أعلن باللهجة الشامية عن ميزة الـdark mode الجديدة (beta) لمستخدمي iOS و Android."},
+    {"id": "p07", "topic": "Arabic-Indic digits", "variety": "MSA formal",
+     "text": "اكتب فقرة رسمية بالفصحى عن ميزانية المشروع: ١٢٫٥ مليون ريال، منها ٣٠٪ للـcloud infrastructure."},
+    {"id": "p08", "topic": "inline code", "variety": "Egyptian",
+     "text": "اشرح ليه لازم نتحقق من user_id قبل ما نستدعي deleteAccount() في الـbackend."},
+    {"id": "p09", "topic": "question + brands", "variety": "Gulf",
+     "text": "رد بلهجة خليجية على عميل يسأل: هل التطبيق يدعم Apple Pay و STC Pay؟"},
+    {"id": "p10", "topic": "storage + date + time", "variety": "MSA",
+     "text": "اكتب تنبيهًا أن مساحة الـstorage وصلت 9.8 GB من 10 GB، وأن الـbackup القادم يوم 15/01/2027 الساعة 03:00 UTC."}
+  ]
+}
